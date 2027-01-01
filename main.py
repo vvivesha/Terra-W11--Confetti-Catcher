@@ -4,6 +4,8 @@ import time
 initial_load = 0
 bagged = 0
 level = 0
+fps_level = 0
+c_down = False
 
 print("Happy New Year!")
 print(".|.|.|.|.|.|.|.")
@@ -39,7 +41,7 @@ p_max = width / 2
 n_max = p_max * -1
 c_spawn = (0, u_max - 50)
 b_spawn = (0, d_max + 50)
-confetti_reps = (height - 50) / 5  #(how many times confetti will be shown falling until it hits basket-level)
+confetti_reps = (height - 100) / 5  #distnace of each of the 5 "reps" as confetti falls down*****.                #(how many times confetti will be shown falling until it hits basket-level)
 
 b = turtle.Turtle()  #bag/basket-turtle
 h = turtle.Turtle()  #hole-turtle  (bag/basket's opening part)
@@ -57,10 +59,19 @@ b.hideturtle()
 c.hideturtle()
 
 def fps():
+    global level
+    global fps_level
     screen.update()
+    if level != fps_level:
+        fps_level = level
+        c.clear()
+        level_stuff()  #?? naming error..?
     screen.ontimer(fps, 1000)
 
 fps()
+
+def t_clearer():
+    t.clear()
 
 def confetti_colors():
     global c_color_1  
@@ -120,19 +131,31 @@ def c_presets():
 
 def c_fall():
     global confetti_reps
+    global c_down
+    c_down = True
+    c.showturtle()
+    screen.update()
+    c.speed(1)
+    screen.update()
     c.backward(confetti_reps)
+    screen.update()
 
 def c_spawner():
     global bagged
+    global c_down
     c_presets()
     c.showturtle()
     c.seth(0)
     c.left(90)
+    print("Confetti is falling!!")
     for falling in range(5):
         if bagged == 5:
             c_presets()
             game_launcher()
+        # for c_falling in range(5):
         screen.ontimer(c_fall, 1000)
+    print("Catch the confetti!")
+    c_down = False
 
 def bagged_checker():
     global confetti
@@ -141,23 +164,37 @@ def bagged_checker():
         bagged = Turtle
         confetti += 1
 
+
 def right():
+    global c_down
+    if c_down == True:
+        c.showturtle()
     b.showturtle()
     b.seth(0)
     b.forward(25)
     print("[SYS]: you moved right")
+    screen.update()
 
 def left():
+    global c_down
+    if c_down == True:
+        c.showturtle()
+    c.showturtle()
     b.showturtle()
     b.seth(0)
     b.backward(25)
     print("[SYS]: you moved left")
+    screen.update()
 
 def space():
+    global c_down
+    if c_down == True:
+        c.showturtle()
     h.penup()
     h.goto(b.pos())
     h.showturtle()
     bagged_checker()
+    screen.update()
 
 def move_tut():
     print("You can move your basket horizontally")
@@ -167,17 +204,30 @@ def move_tut():
     print(" ")
     print("Make sure to press Spacebar in order to open up your bag/basket and collect confetti!")
 
+def level_stuff():
+    global level
+    global fps_level
+    t.penup()
+    t.hideturtle()
+    t.goto(0, 0)
+    t.color("#71B48D", "#86CB92")  #darker mint-green, lighter mint-green
+    t.write("LEVEL " + str(level), align = "center", font = ("Impact", 20, "italic"))
+    screen.ontimer(t_clearer, 2000)
+    c_spawner()
+
 def level_up():
     global level
     level += 1
     c_presets()
     b_presets()
     h_presets()
+    fps()
     if initial_load == 1:
         move_tut()
 
 def game_launcher():
     global initial_load
+    initial_load += 1
     c_presets()
     b_presets()
     h_presets()
@@ -189,9 +239,6 @@ def game_launcher():
     else:
         level_up()
 
-def t_clearer():
-    t.clear()
-
 def t_presets():
     t.color("#FDCA40", "#E6E8E6")  #same golden-yellow, same dirty-white
     t.goto(0, 100)
@@ -199,7 +246,7 @@ def t_presets():
     screen.ontimer(t_clearer, 3000)
     game_launcher()
 
-t_presets()
+screen.ontimer(t_presets, 3000)
 
 screen.listen()
 screen.onkey(left, "Left")
