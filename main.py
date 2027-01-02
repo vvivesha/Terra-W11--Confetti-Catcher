@@ -60,6 +60,14 @@ c_spawn_y = u_max - 50
 b_spawn_y = d_max + 50
 confetti_reps = (height - 100) / 5  #distnace of each of the 5 "reps" as confetti falls down*****.                #(how many times confetti will be shown falling until it hits basket-level)
 
+#AI-code copy-pasted lines' START:
+turtle.register_shape("basket.gif")
+#b = turtle.Turtle(shape="basket.gif")
+#AI-code copy-pasted lines' END ^^^
+
+# b.penup()
+# b.goto(50, b_spawn_y)
+
 b = turtle.Turtle()  #bag/basket-turtle
 h = turtle.Turtle()  #hole-turtle  (bag/basket's opening part)
 c = turtle.Turtle()  #confetti-turtle
@@ -105,9 +113,12 @@ def b_presets():
     b.hideturtle()
     b.penup()
     b_colors()
-    b.color(b_color_1_permanent, b_color_2_permanent)
-    b.shape("square")
-    b.shapesize(stretch_wid = 1, stretch_len = 4, outline = 2)
+    #b.color(b_color_1_permanent, b_color_2_permanent)
+    #AI CODE 1 LINE COPY-pasted BELOW:
+    b.shape("basket.gif")
+    #AI CODE 1 line copy-pasted above ^^^
+    #b.shape("square")
+    #b.shapesize(stretch_wid = 1, stretch_len = 4, outline = 2)
     b.seth(0)
     b.left(90)
     b.goto(b_spawn)
