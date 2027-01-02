@@ -7,8 +7,12 @@ fps_bagged = 0
 b_sky_stamp_time = False
 level = 0
 fps_level = 0
+anti_glitch_level = 0
+level_up_override = False
+levelled_up_recently = False
 c_down = False
 run_through = 0
+space_pressed = False
 
 #just placeholders for the colors:
 b_color_1_permanent = "white"
@@ -109,6 +113,7 @@ def b_presets():
 
 def h_presets():
     global initial_load
+    global space_pressed
     h.hideturtle()
     h.penup()
     h.color("#3F3F37", "#12100E")  #faded black, deep black
@@ -116,7 +121,12 @@ def h_presets():
     h.shapesize(stretch_wid = 2, stretch_len = 3, outline = 2)
     h.seth(0)
     h.left(90)
-    h.goto(b.pos())
+    if space_pressed == True:
+        h.goto(b.pos())
+        h.showturtle()
+        space_pressed = False
+    else:
+        h.goto(500, 500)  #just off of the screen or smth
     initial_load += 1
 
 def c_presets():
@@ -132,9 +142,36 @@ def c_presets():
     c.goto(c_spawn)
     c.showturtle()
 
+def levelled_up_timer():
+    global levelled_up_recently
+    levelled_up_recently = False
+
+def anti_level_glitch():
+    global level
+    global level_up_override
+    global levelled_up_recently
+    global anti_glitch_level
+    if levelled_up_recently == True:
+        screen.ontimer(levelled_up_timer, 2000)
+        level_up_override = True
+        anti_glitch_level = level
+    return
+
 def level_up():
     global level
-    level += 1
+    global levelled_up_recently
+    global level_up_override
+    global anti_glitch_level
+    levelled_up_recently = True
+    anti_level_glitch()
+    if level_up_override == True:
+        if anti_glitch_level != level:
+            print("whoops, you\'re going too fast! *That\'s a bit sus, so you\'ll have to redo this level. Sorry!")
+        if anti_glitch_level == level:
+            level_up_override = False
+    if level_up_override == False:
+        print("You levelled up!!!!!! yayayyay")
+        level += 1
     c_presets()
     b_presets()
     h_presets()
@@ -263,9 +300,17 @@ def left():
     print("[SYS]: you moved left")
     screen.update()
 
+def h_gone():
+    global space_pressed
+    if space_pressed == True:
+        space_pressed = False
+        h.goto(500, 500)  #faaar far away hopefully
+
 def space():
     global c_down
     global b_sky_stamp_time
+    global space_pressed
+    space_pressed = True
     if b_sky_stamp_time == True:
         b_sky_stamp()
     if c_down == True:
@@ -274,6 +319,7 @@ def space():
     h.goto(b.pos())
     h.showturtle()
     bagged_checker()
+    screen.ontimer(h_gone, 3000)
     screen.update()
 
 def move_tut():
