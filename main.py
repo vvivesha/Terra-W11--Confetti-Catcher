@@ -1,6 +1,7 @@
 import random
 import time
 
+move_tutorial = False
 initial_load = 0
 bagged = 0
 fps_bagged = 0
@@ -8,6 +9,7 @@ b_sky_stamp_time = False
 level = 0
 fps_level = 0
 anti_glitch_level = 0
+level_initial_run = 0
 level_up_override = False
 levelled_up_recently = False
 c_down = False
@@ -121,11 +123,14 @@ def h_presets():
     h.shapesize(stretch_wid = 2, stretch_len = 3, outline = 2)
     h.seth(0)
     h.left(90)
+    if initial_load == True:
+        space_pressed = False  #so only spacebar-pressing after the code reaches this function, aka ~after the text is all-gone-ish, will count towards toggling "space_pressed" True.
+        h.goto(-500, -500)  #both negative just to "distinguish" what made h-turtle go away, in case that the use is ever needed
     if space_pressed == True:
         h.goto(b.pos())
         h.showturtle()
         space_pressed = False
-    else:
+    if space_pressed == False:
         h.goto(500, 500)  #just off of the screen or smth
     initial_load += 1
 
@@ -162,6 +167,16 @@ def level_up():
     global levelled_up_recently
     global level_up_override
     global anti_glitch_level
+    global level_initial_run
+    global move_tutorial
+    level_initial_run += 1
+    if level_initial_run == 1:
+        if move_tutorial != "complete":
+            level_up_override = True
+        if move_tutorial == "complete":
+            level_up_override = False
+    if initial_load == 1:
+        move_tut()
     levelled_up_recently = True
     anti_level_glitch()
     if level_up_override == True:
@@ -176,8 +191,6 @@ def level_up():
     b_presets()
     h_presets()
     fps()
-    if initial_load == 1:
-        move_tut()
 
 def bagged_checker():
     #global confetti
@@ -323,12 +336,14 @@ def space():
     screen.update()
 
 def move_tut():
+    global move_tutorial
     print("You can move your basket horizontally")
     left()
     right()
     print(" ")
     print(" ")
     print("Make sure to press Spacebar in order to open up your bag/basket and collect confetti!")
+    move_tutorial = True
 
 def level_stuff():
     global level
