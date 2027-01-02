@@ -3,9 +3,18 @@ import time
 
 initial_load = 0
 bagged = 0
+fps_bagged = 0
+b_sky_stamp_time = False
 level = 0
 fps_level = 0
 c_down = False
+run_through = 0
+
+#just placeholders for the colors:
+b_color_1_permanent = "white"
+b_color_2_permanent = "white"
+b_color_1 = "white"
+b_color_2 = "white"
 
 print("Happy New Year!")
 print(".|.|.|.|.|.|.|.")
@@ -41,6 +50,8 @@ p_max = width / 2
 n_max = p_max * -1
 c_spawn = (0, u_max - 50)
 b_spawn = (0, d_max + 50)
+c_spawn_y = u_max - 50
+b_spawn_y = d_max + 50
 confetti_reps = (height - 100) / 5  #distnace of each of the 5 "reps" as confetti falls down*****.                #(how many times confetti will be shown falling until it hits basket-level)
 
 b = turtle.Turtle()  #bag/basket-turtle
@@ -58,21 +69,6 @@ h.hideturtle()
 b.hideturtle()
 c.hideturtle()
 
-def fps():
-    global level
-    global fps_level
-    screen.update()
-    if level != fps_level:
-        fps_level = level
-        c.clear()
-        level_stuff()  #?? naming error..?
-    screen.ontimer(fps, 1000)
-
-fps()
-
-def t_clearer():
-    t.clear()
-
 def confetti_colors():
     global c_color_1  
     global c_color_2
@@ -84,19 +80,26 @@ def confetti_colors():
 def b_colors():
     global b_color_1
     global b_color_2
+    global b_color_1_permanent
+    global b_color_2_permanent
+    global run_through
+    run_through += 1
     colors_1 = ["#3772FF", "#DF2935", "#FDCA40"]  #blue, red, golden-yellow
     colors_2 = ["#E6E8E6", "#080708"]  #dirty white, black]
     b_color_2 = random.choice(colors_1)
     b_color_1 = random.choice(colors_2)
+    if run_through == 1:
+        b_color_1_permanent = b_color_1
+        b_color_2_permanent = b_color_2
 
 def b_presets():
-    global b_color_1
-    global b_color_2
+    global b_color_1_permanent
+    global b_color_2_permanent
     global b_spawn
     b.hideturtle()
     b.penup()
     b_colors()
-    b.color(b_color_1, b_color_2)
+    b.color(b_color_1_permanent, b_color_2_permanent)
     b.shape("square")
     b.shapesize(stretch_wid = 1, stretch_len = 4, outline = 2)
     b.seth(0)
@@ -129,6 +132,69 @@ def c_presets():
     c.goto(c_spawn)
     c.showturtle()
 
+def level_up():
+    global level
+    level += 1
+    c_presets()
+    b_presets()
+    h_presets()
+    fps()
+    if initial_load == 1:
+        move_tut()
+
+def bagged_checker():
+    #global confetti
+    global bagged
+    global timer_time
+    if h.distance(c) < 2:
+        bagged += 1
+        print("You bagged a confetti!")
+        timer_time = 3
+        c.goto(c_spawn)  #..??
+        screen.ontimer(fps, 1000)  #?? naming error or nah..?
+        #confetti += 1
+
+def b_sky_stamp():
+    global b_sky_stamp_time
+    global b_color_1_permanent
+    global b_color_2_permanent
+    if b_sky_stamp_time == True:
+        b.color("#243d4c", "#243d4c")  #same color as bgcolor's color!!
+        b.stamp()
+        b.color(b_color_1_permanent, b_color_2_permanent)
+        b_sky_stamp_time = False
+
+def fps():
+    global level
+    global fps_level
+    global bagged
+    global fps_bagged
+    global b_sky_stamp_time
+    global timer_time
+    screen.update()
+    bagged_checker()
+    if timer_time != 0:
+        screen.ontimer(level_up, timer_time)
+        timer_time = 0
+    if bagged != fps_bagged:
+        b_sky_stamp_time = True
+        fps_bagged = bagged
+        #c_bagged()
+        print("< Move your basket/bag! >")
+        screen.update()
+        b_sky_stamp()
+    if level != fps_level:
+        fps_level = level
+        c.clear()
+        level_stuff()  #?? naming error..?
+        screen.update()
+    screen.ontimer(fps, 1000)
+
+fps()
+
+def t_clearer():
+    t.clear()
+
 def c_fall():
     global confetti_reps
     global c_down
@@ -152,42 +218,56 @@ def c_spawner():
         if bagged == 5:
             c_presets()
             game_launcher()
+        if c.distance(c.xcor(), b_spawn_y) == 0:
+            if level == 1:
+                c.clear()
+            if level == 2:
+                c.goto(c_spawn)
+                quantity = random.randint(3, 8)
+                for amount in range(quantity):
+                    confetti_rand_x = random.randint(-200, 200)
+                    c_presets()
+                    c.goto(confetti_rand_x, c_spawn_y)
+                    c.stamp()
         # for c_falling in range(5):
         screen.ontimer(c_fall, 1000)
     print("Catch the confetti!")
     c_down = False
 
-def bagged_checker():
-    global confetti
-    global bagged
-    if h.distance(c) < 2:
-        bagged = Turtle
-        confetti += 1
-
-
 def right():
     global c_down
+    global b_sky_stamp_time
+    if b_sky_stamp_time == True:
+        b_sky_stamp()
     if c_down == True:
         c.showturtle()
     b.showturtle()
     b.seth(0)
     b.forward(25)
+    h.goto(b.pos())
     print("[SYS]: you moved right")
     screen.update()
 
 def left():
     global c_down
+    global b_sky_stamp_time
+    if b_sky_stamp_time == True:
+        b_sky_stamp()
     if c_down == True:
         c.showturtle()
     c.showturtle()
     b.showturtle()
     b.seth(0)
     b.backward(25)
+    h.goto(b.pos())
     print("[SYS]: you moved left")
     screen.update()
 
 def space():
     global c_down
+    global b_sky_stamp_time
+    if b_sky_stamp_time == True:
+        b_sky_stamp()
     if c_down == True:
         c.showturtle()
     h.penup()
@@ -215,15 +295,7 @@ def level_stuff():
     screen.ontimer(t_clearer, 2000)
     c_spawner()
 
-def level_up():
-    global level
-    level += 1
-    c_presets()
-    b_presets()
-    h_presets()
-    fps()
-    if initial_load == 1:
-        move_tut()
+
 
 def game_launcher():
     global initial_load
